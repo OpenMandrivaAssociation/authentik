@@ -1,0 +1,13 @@
+--- a/authentik/lib/utils/reflection.py
++++ b/authentik/lib/utils/reflection.py
+@@ -80,4 +80,9 @@ def ConditionalInheritance(path: str):
+         return cls
+     except ModuleNotFoundError:
+         LOGGER.warning("Unable to import", path=path)
+-        return _dummy
++        # A shared placeholder becomes "duplicate base class" when a class
++        # lists two missing optional bases. Python requires each base once.
++        class _missing:
++            """Placeholder when an optional base class is not installed."""
++
++        return _missing
