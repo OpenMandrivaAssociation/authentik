@@ -64,6 +64,8 @@ BuildRequires:	golang >= 1.27
 BuildRequires:	rust
 BuildRequires:	cargo
 BuildRequires:	python%{pyver}dist(pip)
+# venv runs ensurepip. The module and its wheel are not in the python package.
+BuildRequires:	python-ensurepip
 BuildRequires:	python%{pyver}dist(setuptools)
 BuildRequires:	python%{pyver}dist(wheel)
 BuildRequires:	python%{pyver}dist(hatchling)
