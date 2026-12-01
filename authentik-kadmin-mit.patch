@@ -1,0 +1,12 @@
+--- a/python/rust/python_kadmin_rs-0.7.2/Cargo.toml
++++ b/python/rust/python_kadmin_rs-0.7.2/Cargo.toml
+@@ -20,7 +20,8 @@
+ mit_server = []
+ heimdal_client = []
+ heimdal_server = []
+-default = ["mit_client", "mit_server", "heimdal_client", "heimdal_server"]
++# OpenMandriva ships MIT Kerberos. Heimdal headers are not required to build.
++default = ["mit_client", "mit_server"]
+ log = ["dep:log"]
+ python = ["dep:pyo3", "dep:indoc"]
+ 

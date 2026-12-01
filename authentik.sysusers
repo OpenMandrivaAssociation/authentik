@@ -1,0 +1,2 @@
+g authentik - -
+u authentik - "authentik identity provider" /var/lib/authentik /sbin/nologin

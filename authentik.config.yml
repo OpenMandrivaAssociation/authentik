@@ -1,0 +1,44 @@
+# Packaged authentik. The HTTP API and metrics listen on localhost.
+# Terminate public HTTPS on a reverse proxy and keep this file's listen
+# addresses pointed at that proxy.
+# AUTHENTIK_SECRET_KEY and POSTGRES_PASSWORD come from /etc/authentik/authentik.env.
+
+secret_key: env://AUTHENTIK_SECRET_KEY
+
+postgresql:
+  host: localhost
+  name: authentik
+  user: authentik
+  password: env://POSTGRES_PASSWORD
+
+listen:
+  http:
+    - 127.0.0.1:9000
+    - "[::1]:9000"
+  https: []
+  metrics:
+    - 127.0.0.1:9300
+    - "[::1]:9300"
+
+blueprints_dir: /usr/lib/authentik/blueprints
+cert_discovery_dir: /etc/authentik/certs
+
+storage:
+  backend: file
+  file:
+    path: /var/lib/authentik/data
+
+email:
+  template_dir: /etc/authentik/templates
+
+events:
+  context_processors:
+    geoip: ""
+    asn: ""
+
+disable_update_check: true
+disable_startup_analytics: true
+error_reporting:
+  enabled: false
+debugger: false
+debug: false

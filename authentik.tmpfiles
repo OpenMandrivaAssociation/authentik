@@ -1,0 +1,8 @@
+d /etc/authentik 0755 root root -
+d /etc/authentik/config.d 0755 root root -
+d /etc/authentik/certs 0750 root authentik -
+d /etc/authentik/templates 0755 root root -
+d /var/lib/authentik 0750 authentik authentik -
+d /var/lib/authentik/data 0750 authentik authentik -
+d /run/authentik 0750 authentik authentik -
+d /run/authentik/prometheus 0750 authentik authentik -

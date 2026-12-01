@@ -1,0 +1,40 @@
+[Unit]
+Description=authentik worker
+After=network-online.target postgresql.service authentik.service
+Wants=network-online.target authentik.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=authentik
+Group=authentik
+WorkingDirectory=/usr/lib/authentik
+RuntimeDirectory=authentik/prometheus
+RuntimeDirectoryMode=0750
+ExecStart=/usr/lib/authentik/authentik-run worker
+Restart=on-failure
+RestartSec=3s
+TimeoutStartSec=180
+LimitNOFILE=65535
+Environment=TMPDIR=/dev/shm
+Environment=HOME=/var/lib/authentik
+UMask=0027
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/authentik /run/authentik
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
