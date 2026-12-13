@@ -227,6 +227,9 @@ install -m 0755 out/authentik-rac %{buildroot}%{_bindir}/authentik-rac
 
 install -d %{buildroot}%{ak_libdir}
 cp -a authentik lifecycle blueprints locale schemas manage.py %{buildroot}%{ak_libdir}/
+# Container entrypoint. That interpreter is not installed here.
+sed -i '1s|#!/ak-root/.venv/bin/python|#!/usr/bin/python|' \
+	%{buildroot}%{ak_libdir}/lifecycle/ak.py
 rm -rf %{buildroot}%{ak_libdir}/authentik/enterprise
 python - <<PY
 import shutil
