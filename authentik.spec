@@ -7,10 +7,10 @@
 # gi-find-deps scans every .py and .js. Nothing in this tree is a typelib.
 %global __typelib_exclude_path ^(%{_docdir}/packages/|/usr/lib/authentik/)
 
-# Offline build of authentik 2026.8.7.
-# Upstream tag version/2026.8.7, commit 37f6d5ecba4c29ad63bb60b1f0fe742560dcb050.
+# Offline build of authentik 2026.11.0.
+# Upstream tag version/2026.11.0, commit 0973e7e14c9c021f68d9bd30abea6dceb076a70a.
 # authentik/enterprise is omitted: its license forbids redistribution.
-# The web UI is built on the packager (Node 26, pnpm 11.20.0, NODE_ENV=production)
+# The web UI is built on the packager (Node 26.14, pnpm 12.23.0, NODE_ENV=production)
 # and shipped as a dist tarball. ABF has no network and does not need Node.
 # Rust and Go crates are vendored the same way.
 # Python dependencies come from cooker. The four authentik workspace packages
@@ -18,14 +18,16 @@
 # django-postgres-cache) are installed into the system site-packages by this
 # RPM. Their upstream metadata rejects Django 6 and Python 3.15; both caps
 # are removed before the wheels are built.
+# OpenTelemetry and pyroscope are imported only when configured. Cooker does
+# not ship those modules, and the packaged config leaves both off.
 # Client-side JavaScript, including the enterprise UI bundle, is MIT.
-# website/ is CC BY-SA and is used only while compiling the server.
+# website/ is CC BY-SA. It is not installed.
 
-%global git_build_hash 37f6d5ecba4c29ad63bb60b1f0fe742560dcb050
+%global git_build_hash 0973e7e14c9c021f68d9bd30abea6dceb076a70a
 %global ak_libdir %{_prefix}/lib/authentik
 
 Name:		authentik
-Version:	2026.8.7
+Version:	2026.11.0
 Release:	1
 Summary:	Identity provider and single sign-on server
 License:	MIT AND BSD-2-Clause
@@ -41,10 +43,6 @@ Source12:	authentik.sysusers
 Source13:	authentik.tmpfiles
 Source14:	authentik.config.yml
 Patch0:		authentik-file-backend.patch
-# OSS builds omit authentik.enterprise. UserViewSet inherits two of those
-# mixins through ConditionalInheritance. One shared placeholder class is a
-# duplicate base, and Django refuses to load the app registry.
-Patch1:		authentik-conditional-inheritance.patch
 
 BuildRequires:	pkgconfig(python)
 BuildRequires:	pkgconfig(systemd)
@@ -53,7 +51,7 @@ BuildRequires:	clang
 BuildRequires:	clang-devel
 BuildRequires:	cmake
 BuildRequires:	make
-BuildRequires:	golang >= 1.27
+BuildRequires:	golang >= 1.27.3
 BuildRequires:	rust
 BuildRequires:	cargo
 BuildRequires:	python%{pyver}dist(pip)
@@ -66,6 +64,7 @@ Requires:	systemd
 Requires(post):	postgresql-server openssl systemd
 Requires:	python%{pyver}dist(argon2-cffi)
 Requires:	python%{pyver}dist(asgiref)
+Requires:	python%{pyver}dist(bcrypt)
 Requires:	python%{pyver}dist(boto3)
 Requires:	python%{pyver}dist(botocore)
 Requires:	python%{pyver}dist(cachetools)
@@ -83,7 +82,6 @@ Requires:	python%{pyver}dist(django-pglock)
 Requires:	python%{pyver}dist(django-pgtrigger)
 Requires:	python%{pyver}dist(django-postgres-extra)
 Requires:	python%{pyver}dist(django-prometheus)
-Requires:	python%{pyver}dist(django-tenants)
 Requires:	python%{pyver}dist(djangoql)
 Requires:	python%{pyver}dist(djangorestframework)
 Requires:	python%{pyver}dist(docker)
@@ -97,6 +95,7 @@ Requires:	python%{pyver}dist(gssapi)
 Requires:	python%{pyver}dist(gunicorn)
 Requires:	python%{pyver}dist(h11)
 Requires:	python%{pyver}dist(httptools)
+Requires:	python%{pyver}dist(httpx)
 Requires:	python%{pyver}dist(inflection)
 Requires:	python%{pyver}dist(jsonpatch)
 Requires:	python%{pyver}dist(jwcrypto)
@@ -145,7 +144,10 @@ The HTTP API listens on 127.0.0.1:9000 and [::1]:9000, and metrics on
 port 9300 on the same addresses. Put a reverse proxy in front of it for
 public HTTPS. The first install creates the PostgreSQL role and database
 and writes AUTHENTIK_SECRET_KEY and POSTGRES_PASSWORD to
-/etc/authentik/authentik.env.
+/etc/authentik/authentik.env. After initial setup, authentik does not
+start until web.base_url is an http or https URL. Set that in
+/etc/authentik/config.yml, or set AUTHENTIK_WEB__BASE_URL. An embedded
+outpost host that is already a URL is used when the setting is empty.
 
 Enable authentik.service and authentik-worker.service to run it.
 authentik-ldap, authentik-radius, and authentik-rac are outpost binaries
@@ -155,7 +157,6 @@ The proxy outpost is /usr/bin/authentik proxy.
 %prep
 %setup -q
 %patch 0 -p1
-%patch 1 -p1
 tar -xf %{SOURCE1}
 tar -xf %{SOURCE2}
 mkdir -p web/dist

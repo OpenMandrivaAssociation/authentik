@@ -2,6 +2,13 @@
 # Terminate public HTTPS on a reverse proxy and keep this file's listen
 # addresses pointed at that proxy.
 # AUTHENTIK_SECRET_KEY and POSTGRES_PASSWORD come from /etc/authentik/authentik.env.
+#
+# After initial setup, 2026.11 refuses to start until the base URL is set.
+# Use the public URL of the reverse proxy, without a trailing slash:
+#   web:
+#     base_url: https://authentik.example
+# AUTHENTIK_WEB__BASE_URL sets the same value. If this is empty, authentik
+# copies the embedded outpost host when that host is already an http(s) URL.
 
 secret_key: env://AUTHENTIK_SECRET_KEY
 

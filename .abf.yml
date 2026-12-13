@@ -1,5 +1,5 @@
 sources:
-  authentik-2026.8.7.tar.xz: c0b0e0cb6ce99ae3b776c6071b31300781116e89
-  authentik-2026.8.7-cargo.tar.xz: c100afe1115f9866e6873d13aa3b07ee7472bea8
-  authentik-2026.8.7-go.tar.xz: 07db292a6c35d7e68aca640046be5dbcb98b5a37
-  authentik-2026.8.7-web.tar.xz: 0c7805641fa8b6d67bac6720444b345ff873856c
+  authentik-2026.11.0-cargo.tar.xz: 4fb6e40c7ad4797feedd02c9c41a6ee4ff66a1e4
+  authentik-2026.11.0-go.tar.xz: 32838163a5b692619749bc4f12cad75adc55353e
+  authentik-2026.11.0.tar.xz: a63ac13013d4faf4bae7f7b016ff726e2ebc1a2b
+  authentik-2026.11.0-web.tar.xz: 3853f890707851c204ff23510d0dcd1af9e32669
