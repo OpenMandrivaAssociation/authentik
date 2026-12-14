@@ -18,8 +18,10 @@
 # django-postgres-cache) are installed into the system site-packages by this
 # RPM. Their upstream metadata rejects Django 6 and Python 3.15; both caps
 # are removed before the wheels are built.
-# OpenTelemetry and pyroscope are imported only when configured. Cooker does
-# not ship those modules, and the packaged config leaves both off.
+# BrandMiddleware imports opentelemetry.trace while Django loads middleware,
+# before error_reporting is consulted. The SDK, OTLP/HTTP exporter, and
+# instrumentations are imported when error_reporting.otel_endpoint is set.
+# Pyroscope stays optional.
 # Client-side JavaScript, including the enterprise UI bundle, is MIT.
 # website/ is CC BY-SA. It is not installed.
 
@@ -28,7 +30,7 @@
 
 Name:		authentik
 Version:	2026.11.0
-Release:	1
+Release:	2
 Summary:	Identity provider and single sign-on server
 License:	MIT AND BSD-2-Clause
 Group:		System/Servers
@@ -105,6 +107,16 @@ Requires:	python%{pyver}dist(lxml)
 Requires:	python%{pyver}dist(msgpack)
 Requires:	python%{pyver}dist(msgspec)
 Requires:	python%{pyver}dist(opencontainers)
+Requires:	python%{pyver}dist(opentelemetry-api)
+Requires:	python%{pyver}dist(opentelemetry-exporter-otlp-proto-http)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-asgi)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-django)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-psycopg)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-requests)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-structlog)
+Requires:	python%{pyver}dist(opentelemetry-instrumentation-threading)
+Requires:	python%{pyver}dist(opentelemetry-propagator-b3)
+Requires:	python%{pyver}dist(opentelemetry-sdk)
 Requires:	python%{pyver}dist(packaging)
 Requires:	python%{pyver}dist(paramiko)
 Requires:	python%{pyver}dist(prometheus-client)
